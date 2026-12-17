@@ -88,7 +88,7 @@ Turnaround is completion minus arrival. Waiting is turnaround minus CPU burst. P
 
 [Saved MLQ output](outputs/mlq_output.txt)
 
-![MLQ execution output](screenshots/mlq_execution.png)
+![MLQ run in the VS Code integrated terminal](screenshots/mlq_execution.png)
 
 #### Rate Monotonic Scheduling
 
@@ -119,7 +119,7 @@ The task set demands 1/4 + 1/5 + 2/10 = 0.65, or 65% of one CPU. The trace confi
 
 [Saved RMS output](outputs/rms_output.txt)
 
-![RMS execution output](screenshots/rms_execution.png)
+![RMS run in the VS Code integrated terminal](screenshots/rms_execution.png)
 
 #### Earliest Deadline First
 
@@ -150,7 +150,7 @@ EDF made the same choices as RMS for this dataset. At every point where jobs com
 
 [Saved EDF output](outputs/edf_output.txt)
 
-![EDF execution output](screenshots/edf_execution.png)
+![EDF run in the VS Code integrated terminal](screenshots/edf_execution.png)
 
 ### VII. Algorithm Comparison
 
