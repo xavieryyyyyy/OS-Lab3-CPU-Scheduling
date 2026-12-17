@@ -7,7 +7,7 @@
 - Name: Yestin Paraguya
 - Course and Section: BCA151 Operating Systems Lab, B186.1
 - Instructor: Maria Fe P. Bahinting
-- Date Submitted: ____________________
+- Date Submitted: Nov 14
 
 ### I. Introduction
 
