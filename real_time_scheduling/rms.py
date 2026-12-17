@@ -87,14 +87,14 @@ for pid, start, end in gantt:
 print("|")
 
 print("\nTASK INSTANCE RESULTS")
-print("Task\tRelease\tDeadline\tCompletion\tStatus")
+print(f'{"Task":<7}{"Release":>8}{"Deadline":>10}{"Completion":>12}  Status')
 
 misses = 0
 for job in sorted(jobs, key=lambda j: (j["release"], j["id"])):
     if job["status"] == "MISSED":
         misses += 1
     completion = job["completion"] if job["completion"] is not None else "-"
-    print(f'{job["id"]}\t{job["release"]}\t{job["deadline"]}\t'
-          f'{completion}\t\t{job["status"]}')
+    print(f'{job["id"]:<7}{job["release"]:>8}{job["deadline"]:>10}'
+          f'{completion:>12}  {job["status"]}')
 
 print("\nDeadline Misses:", misses)
