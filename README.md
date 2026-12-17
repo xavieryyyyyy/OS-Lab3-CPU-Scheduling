@@ -8,11 +8,10 @@
 - Course and Section: BCA151 Operating Systems Lab
 - Instructor: ____________________
 - Date Submitted: ____________________
-- Date Prepared: 17 December 2026
 
 ### I. Introduction
 
-This laboratory uses three Python simulations to compare how a single CPU schedules interactive, batch, and periodic real-time work. MLQ measures how long processes wait and how quickly they finish. RMS and EDF check whether each periodic job finishes by its own deadline.
+I used three Python simulations to compare how one CPU handles interactive processes, batch jobs, and periodic tasks. For MLQ, I looked at waiting and turnaround times. For RMS and EDF, I checked each job's completion time against its deadline.
 
 ### II. Objectives
 
@@ -80,11 +79,11 @@ P2 [8–10] | P1 [10–11] | P3 [11–17] | P4 [17–20]
 | P4 | 2 | 3 | 20 | 18 | 15 |
 | P5 | 3 | 2 | 8 | 5 | 3 |
 
-Queue 1 occupied the CPU from 0 to 11 ms. P1 ran from 0 to 2 ms even though P2 arrived at 1 ms. The arrival of a peer did not interrupt P1's 2 ms quantum. P5 arrived at 3 ms, after P1 had already rejoined the ready queue at 2 ms, so P1 took its second turn before P5.
+I followed Queue 1 from 0 to 11 ms on the Gantt chart. P1 kept the CPU until its 2 ms turn ended, even though P2 arrived at 1 ms. When P5 arrived at 3 ms, P1 was already back in the ready queue, which explains why P1 got its second turn before P5.
 
-The batch queue waited until all three interactive processes finished. P3 arrived at 0 ms and ran before P4, which arrived at 2 ms, so Queue 2 followed FCFS. The base workload shows that Queue 1 takes precedence, but it does not trigger an interruption of a running batch job because P3 starts after the last Queue 1 process finishes.
+I checked Queue 2 using arrival order. P3 arrived at 0 ms and started at 11 ms, ahead of P4, which arrived at 2 ms. The interactive queue had already finished when P3 started, so there was no batch preemption in this run.
 
-Turnaround is completion minus arrival. Waiting is turnaround minus CPU burst. P4 finished at 20 ms after arriving at 2 ms, so its turnaround was 18 ms and its waiting time was 18 − 3 = 15 ms. Total turnaround was 60 ms and total waiting was 40 ms. Dividing each total by five gives averages of 12.00 ms and 8.00 ms. The CPU executed for all 20 ms, giving 100% simulated utilization over this batch.
+To get turnaround time, I subtracted arrival time from completion time. For waiting time, I then subtracted the CPU burst. P4 arrived at 2 ms and finished at 20 ms, so its turnaround time was 18 ms. Subtracting its 3 ms burst gives a 15 ms wait. Across the five processes, I got 60 ms of total turnaround and 40 ms of total waiting. The averages were 12 ms and 8 ms. The CPU was busy for all 20 ms.
 
 [Saved MLQ output](outputs/mlq_output.txt)
 
@@ -113,9 +112,9 @@ IDLE [14–15] | T2 [15–16] | T1 [16–17] | IDLE [17–20]
 | T2 | 15 | 20 | 16 | MET |
 | T1 | 16 | 20 | 17 | MET |
 
-RMS assigned fixed priorities T1 > T2 > T3 because their periods are 4, 5, and 10 ms. At 10 ms, the new T2 and T3 jobs were ready, so T2 ran first. At 12 ms, a new T1 job interrupted T3 with 1 ms remaining. T3 resumed at 13 ms and completed at 14 ms, before its 20 ms deadline.
+I ranked T1, T2, and T3 by their periods of 4, 5, and 10 ms. At 10 ms, T2 and T3 were both ready, so T2 ran first. I could see the fixed priority order again at 12 ms when a new T1 job interrupted T3. T3 had 1 ms left, resumed at 13 ms, and finished at 14 ms. Its deadline was 20 ms.
 
-The task set demands 1/4 + 1/5 + 2/10 = 0.65, or 65% of one CPU. The trace confirms 13 busy ticks and 7 idle ticks over 20 ms. The three-task sufficient RMS bound is 3 × (2^(1/3) − 1) ≈ 77.98%. The task set passes that test and all 11 jobs due by 20 ms met their deadlines. A completion at the deadline would also count as MET.
+I calculated utilization as 1/4 + 1/5 + 2/10 = 65%. The chart gave me the same result because the CPU was busy for 13 of the 20 ms. For three tasks, the sufficient RMS bound is 3 × (2^(1/3) − 1), or about 77.98%. The workload passed the bound, and all 11 jobs due by 20 ms finished on time.
 
 [Saved RMS output](outputs/rms_output.txt)
 
@@ -144,9 +143,9 @@ IDLE [14–15] | T2 [15–16] | T1 [16–17] | IDLE [17–20]
 | T2 | 15 | 20 | 16 | MET |
 | T1 | 16 | 20 | 17 | MET |
 
-EDF orders ready jobs by absolute deadline, calculated as release time plus relative deadline. At 10 ms, T2 was due at 15 ms and T3 at 20 ms, so T2 ran first. At 12 ms, the newly released T1 job was due at 16 ms and preempted T3, which resumed at 13 ms with its remaining 1 ms.
+I used release time plus relative deadline to find each job's absolute deadline. At 10 ms, T2 was due at 15 ms and T3 at 20 ms, so EDF ran T2 first. At 12 ms, the new T1 job was due at 16 ms and took the CPU from T3. T3 picked up its last millisecond at 13 ms.
 
-EDF made the same choices as RMS for this dataset. At every point where jobs competed in the observed trace, the shorter-period task also had the earlier absolute deadline. Both timelines had 13 busy ticks and 7 idle ticks. EDF passed the classical 65% ≤ 100% utilization test and all 11 jobs met their deadlines. That utilization test assumes independent, preemptible periodic jobs on one processor, deadlines equal to periods, and zero scheduling overhead.
+I got the same Gantt chart as RMS. In the slots where ready jobs competed, the shorter-period task also had the earlier absolute deadline. The CPU was busy for 13 ms and idle for 7 ms, and all 11 jobs met their deadlines. The 65% load passes EDF's 100% test for independent, preemptible jobs on one CPU when deadlines equal periods and scheduling overhead is ignored.
 
 [Saved EDF output](outputs/edf_output.txt)
 
@@ -162,54 +161,52 @@ EDF made the same choices as RMS for this dataset. At every point where jobs com
 | Main application | Interactive and batch classes | Periodic real-time tasks | Deadline-driven jobs |
 | Deadline tracking | Absent from this model | Per job | Per job |
 
-MLQ schedules process classes. Its 2 ms Round Robin policy shares CPU time among interactive processes, while FCFS keeps batches in arrival order. Strict priority can make batch jobs wait indefinitely if the interactive queue never empties. The lab illustrates the delay with P3 and P4, which wait 11 ms and 15 ms.
+In MLQ, I compared how long the interactive and batch processes waited. P3 waited 11 ms and P4 waited 15 ms because Queue 2 needed Queue 1 to empty first. With a steady stream of interactive work, the batch queue could wait indefinitely.
 
-RMS gives each periodic task a permanent priority based on its period. EDF ranks individual jobs by their absolute deadlines at each scheduling decision. This workload produced identical traces and zero misses for both, so the observed run gives neither algorithm a deadline advantage. The difference matters when period order and absolute-deadline order disagree.
+I got the same execution order from RMS and EDF for this workload. RMS picks among ready jobs using their tasks' periods, and EDF compares the jobs' actual due times. I would expect different schedules if a job from a lower-priority RMS task were due sooner than the job running under RMS.
 
 #### Guide Questions
 
 **1. What is the main difference between Multilevel Queue and Multilevel Feedback Queue scheduling?**
 
-In basic MLQ, a process stays in its assigned queue. P3 stays in the batch queue even though it waits 11 ms. In a Multilevel Feedback Queue (MLFQ), the scheduler can move a process between queues according to its behavior or waiting time. A policy can demote a CPU-heavy process that repeatedly uses a full quantum and promote a waiting process through aging. The difference is whether queue membership changes during execution.
+The difference I see is whether a process can change queues. In MLQ, P3 stayed in the batch queue for its whole 11 ms wait. In MLFQ, the scheduler can move processes. It might move a process down after it repeatedly uses its full time slice, or move it up after it has waited a long time. That second rule is called aging.
 
 **2. Why does MLQ use different scheduling algorithms for different process queues?**
 
-Different process classes have different needs. Interactive processes benefit from a quick first turn, so Queue 1 uses a 2 ms Round Robin quantum and sends unfinished processes to the back after each turn. Batch jobs can use simple FCFS ordering within Queue 2. The policy between queues is strict priority, so the batch queue may wait even though its own ordering is fair by arrival.
+I would use Round Robin for interactive work because each ready process gets a turn. In this lab, an unfinished process goes to the back of Queue 1 after 2 ms. FCFS is simpler for batch work because jobs run in arrival order within Queue 2. A batch job can still wait a long time if Queue 1 stays busy.
 
 **3. How does RMS determine which task receives the CPU first?**
 
-RMS chooses the ready job from the task with the shortest period. At time 0, all three tasks release jobs. T1 runs first because its 4 ms period is shorter than T2's 5 ms and T3's 10 ms periods. RMS compares periods among ready jobs, so a higher-priority task that has no ready job does not occupy the processor.
+I look at the jobs that are ready and compare their task periods. At 0 ms, all three tasks had a job ready. T1 ran first because its 4 ms period was shorter than T2's 5 ms and T3's 10 ms. When T1 has no ready job, the scheduler can run the next eligible task.
 
 **4. Why is RMS considered a fixed-priority scheduling algorithm?**
 
-RMS assigns priorities from periods, which stay constant for the configured task set. Every job released by T1 inherits the same highest priority. When T1 preempts T3 at 12 ms, the set of ready jobs changes, but the priority order T1 > T2 > T3 stays the same.
+I can write T1 > T2 > T3 once for this dataset because the task periods stay the same. Every new T1 job gets that same top priority. When a T1 job arrived at 12 ms, it changed which jobs were ready. The order of their priorities stayed fixed.
 
 **5. How does EDF determine which task should execute next?**
 
-EDF computes each ready job's absolute deadline as its release time plus its relative deadline and chooses the earliest value. At 10 ms, T2's deadline is 15 ms and T3's is 20 ms, so T2 runs. When deadlines are equal, this program chooses the earlier release and then the task ID to make the result deterministic.
+I add each ready job's release time and relative deadline, then pick the job with the earliest result. At 10 ms, that gives 15 ms for T2 and 20 ms for T3, so T2 goes first. If two jobs are due at the same time, the program checks release time first and task ID if they were also released together.
 
 **6. Why is EDF considered a dynamic-priority scheduling algorithm?**
 
-EDF compares jobs using their individual due times. Those due times stay fixed for each job, but a task's successive jobs have different absolute deadlines, and new releases can change which ready job ranks first. For example, T2 released at 10 ms was due at 15 ms, while T2 released at 15 ms was due at 20 ms.
+I compare the deadlines of individual jobs each time EDF picks what to run. For example, the T2 job released at 10 ms was due at 15 ms, and the next T2 job was due at 20 ms. When new jobs arrive, one of them can rank ahead of a job that was already ready. A job's own deadline stays fixed.
 
 **7. What happens when a newly released task has an earlier deadline than the currently running task under EDF?**
 
-Preemptive EDF gives the CPU to the newly released job at the next scheduling decision and keeps the interrupted job's remaining execution time. At 12 ms, T1 arrives with a deadline of 16 ms, earlier than the running T3 job's deadline of 20 ms. T1 finishes at 13 ms, and T3 then uses its remaining millisecond and finishes at 14 ms.
+The earlier-deadline job takes over. I can point to 12 ms in the chart, when T1 arrived with a deadline of 16 ms and interrupted T3, which was due at 20 ms. T3 kept its remaining millisecond of work. It resumed after T1 finished at 13 ms and completed at 14 ms.
 
 **8. Why is CPU utilization important in real-time scheduling?**
 
-Utilization estimates how much long-run CPU capacity a periodic task set requires. Summing C/T gives 65% for this workload, which leaves 35% of the ideal processor capacity unused. That lets us apply the RMS sufficient bound and the classical EDF test. A schedulability check also needs the timing assumptions, because blocking, overhead, shorter deadlines, or tightly grouped releases can reduce the time available before an individual deadline.
+I use utilization to estimate how much CPU time the periodic tasks need. Adding their C/T values gave me 65%, so they use about two-thirds of the simulated CPU. That number is useful for the RMS and EDF checks. I still have to look at the deadlines and the assumptions behind each test, especially if jobs can block or switching takes time.
 
 **9. Can a task set with CPU utilization below 100% still miss a deadline? Explain the conditions under which this may happen.**
 
-Yes. Consider two synchronous jobs that repeat, A with execution 2 ms and period/deadline 5 ms, and B with execution 4 ms and period/deadline 7 ms. Their utilization is 2/5 + 4/7 ≈ 97.14%. Under RMS, A runs from 0 to 2 ms, B runs from 2 to 5 ms, and A's next job runs from 5 to 7 ms. B has received only 3 of its required 4 ms when its deadline arrives. Below 100% is sufficient for classical preemptive EDF only under its ideal assumptions. A deadline shorter than its period, blocking, or unmodeled scheduling overhead can make the simple utilization test insufficient.
+Yes. I can show it with two tasks released at 0 ms. A needs 2 ms every 5 ms, and B needs 4 ms every 7 ms. Their deadlines equal their periods, and the total load is about 97.14%. Under RMS, A runs from 0 to 2 ms and again from 5 to 7 ms. B only gets the 3 ms between A's turns, so it misses its deadline at 7 ms. Shorter deadlines, blocking, or time spent switching can also make average utilization alone an incomplete check.
 
 **10. Which algorithm would you recommend for periodic real-time tasks, RMS or EDF? Justify your answer.**
 
-For this lab workload I would choose RMS. The task periods are known, the 65% load is below the 77.98% sufficient bound, and all 11 jobs met their deadlines. Fixed priorities also make the schedule easier to explain and audit. For a heavier set of independent periodic tasks on a single preemptive processor with deadlines equal to periods, EDF can schedule feasible workloads up to 100% utilization under the ideal model. In a deployment I would include measured or bounded scheduling overhead and blocking before relying on either result.
+I would choose RMS for the tasks in this lab. The periods are fixed, the 65% utilization falls below the 77.98% sufficient bound, and all 11 jobs finished on time. I also find it easier to explain decisions when the priority order stays fixed. I would consider EDF for a heavier workload with independent, preemptible tasks and deadlines equal to their periods. In that model, EDF can schedule task sets with utilization up to 100%.
 
 ### VIII. Conclusion
 
-The MLQ trace shows how queue policy affects individual processes. Queue 1 received all of the first 11 ms, and the batch processes waited longer than any interactive process. The RMS and EDF traces show why a real-time scheduler tracks each job separately. T3's second job was interrupted at 12 ms, resumed at 13 ms, and still met its deadline. Both algorithms completed 11 of 11 jobs on time in this 20 ms simulation. The lab linked each result to the decision that produced it, from a Round Robin quantum expiring to a newly released job taking priority.
-
-Course references: Lecture 3A, slides 5–13 and 46–50, for scheduling metrics, preemption, FCFS, and Round Robin. Lecture 4, slides 2–8 and 9–37, for MLQ, MLFQ, periodic jobs, RMS, EDF, and utilization.
+Reading the Gantt charts helped me see what each scheduler was doing at the point where it mattered. In MLQ, serving Queue 1 first explains why the two batch processes waited the longest. In both real-time runs, I could follow T3's second job as it stopped at 12 ms, resumed at 13 ms, and still met its deadline. RMS and EDF made the same choices for this task set. I would check the priority rule against the actual job deadlines before assuming that would happen with a different dataset.
